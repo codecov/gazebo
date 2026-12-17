@@ -57,6 +57,14 @@
 
     <title>Codecov</title>
 
+    <!-- Regenerate these SHA-384 hashes when intentionally updating either resource. -->
+    <script
+      src="https://js.stripe.com/v3"
+      integrity="sha384-XgSkyqJn7MzHI7eOjwZITIvVhKVd5SXkRu7XD98Z31joX1iAYGbUIyspi24gH3Us"
+      crossorigin="anonymous"
+      async
+    ></script>
+
     <script>
       window.addEventListener('vite:preloadError', (event) => {
         window.location.reload()
@@ -84,6 +92,9 @@
           y = e.createElement(n)
           y.async = !0
           y.src = 'https://cdn.pendo.io/agent/static/' + apiKey + '/pendo.js'
+          y.integrity =
+            'sha384-HH9gqhPPfo9vtIzUkhBKcqtvyQbmSXKHwhlPlLGb0ukehWuLXW8p1UR3u0XUmER6'
+          y.crossOrigin = 'anonymous'
           z = e.getElementsByTagName(n)[0]
           z.parentNode.insertBefore(y, z)
         })(window, document, 'script', 'pendo')
