@@ -18,7 +18,7 @@ describe('external scripts', () => {
 
   it('adds SRI and anonymous CORS to the dynamically loaded Pendo agent', () => {
     const loader = Array.from(document.querySelectorAll('script')).find(
-      (script) => script.textContent?.includes('cdn.pendo.io')
+      (script) => script.textContent?.includes("'script', 'pendo'")
     )
 
     expect(loader).toBeDefined()
