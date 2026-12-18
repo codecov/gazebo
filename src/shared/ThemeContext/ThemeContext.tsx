@@ -38,8 +38,12 @@ export const ThemeContextProvider: FC<ThemeContextProviderProps> = ({
     systemTheme = Theme.DARK
   }
 
-  const currentTheme = localStorage.getItem('theme') as Theme
-  const [theme, setTheme] = useState<Theme>(currentTheme ?? systemTheme)
+  const storedTheme = localStorage.getItem('theme')
+  const currentTheme =
+    storedTheme === Theme.LIGHT || storedTheme === Theme.DARK
+      ? storedTheme
+      : systemTheme
+  const [theme, setTheme] = useState<Theme>(currentTheme)
   const initialRender = useRef(true)
 
   if (initialRender.current) {
