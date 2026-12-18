@@ -45,6 +45,9 @@ export default defineConfig((config) => {
         org: process.env.SENTRY_ORG || 'codecov',
         project: process.env.REACT_APP_SENTRY_PROJECT || 'gazebo',
         authToken: process.env.SENTRY_AUTH_TOKEN,
+        sourcemaps: {
+          filesToDeleteAfterUpload: ['build/**/*.map'],
+        },
         release: {
           name: process.env.GAZEBO_SHA,
           deploy: {
@@ -71,7 +74,7 @@ export default defineConfig((config) => {
     },
     build: {
       outDir: 'build',
-      sourcemap: runSentryPlugin,
+      sourcemap: runSentryPlugin ? 'hidden' : false,
       rollupOptions: {
         output: {
           entryFileNames: 'assets/[name].[hash:21].js',
