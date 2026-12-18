@@ -21,7 +21,7 @@ You are expected to follow `<table>` best practices when added tables to pages, 
 
 ### How to read the examples
 
-The main thing to pay attention to is the use of `className`s throughout the example and `data-` attributes. Examples use a mix of basic html table renders and leveraging the [Tanstack table library](https://tanstack.com/table/v8/docs/guide/introduction) our codebase actually rely's on for table features.
+The main thing to pay attention to is the use of `className`s throughout the example and `data-` attributes. Examples use a mix of basic html table renders and leveraging the [Tanstack table library](https://tanstack.com/table/v8/docs/introduction) our codebase actually rely's on for table features.
 
 Examples are written in TypeScript to help with refactoring tasks when going through each page replacing the old Table component.
 
