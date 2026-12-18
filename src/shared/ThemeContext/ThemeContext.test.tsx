@@ -49,6 +49,38 @@ describe('Theme context', () => {
       expect(theme).toBeUndefined()
     })
 
+    it('falls back to the default theme when localStorage is corrupted', () => {
+      setup()
+      vi.mocked(window.localStorage.getItem).mockReturnValue('corrupted theme')
+
+      render(
+        <ThemeContextProvider>
+          <TestComponent />
+        </ThemeContextProvider>
+      )
+
+      expect(screen.getByTestId('current-theme')).toHaveTextContent(Theme.LIGHT)
+      expect(document.body).toHaveClass(Theme.LIGHT)
+      expect(window.localStorage.setItem).toHaveBeenCalledWith(
+        'theme',
+        Theme.LIGHT
+      )
+    })
+
+    it('uses a valid theme from localStorage', () => {
+      setup()
+      vi.mocked(window.localStorage.getItem).mockReturnValue(Theme.DARK)
+
+      render(
+        <ThemeContextProvider>
+          <TestComponent />
+        </ThemeContextProvider>
+      )
+
+      expect(screen.getByTestId('current-theme')).toHaveTextContent(Theme.DARK)
+      expect(document.body).toHaveClass(Theme.DARK)
+    })
+
     it('sets localStorage theme to the expected theme', async () => {
       const { user } = setup()
       render(
