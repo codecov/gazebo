@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "yarn start",
     "start": "vite --host",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/remove-source-maps.mjs",
     "preview": "vite preview",
     "test": "vitest run --config ./vitest.config.mjs",
     "test:changed": "vitest run --changed --config ./vitest.config.mjs",
