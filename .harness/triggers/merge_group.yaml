@@ -1,0 +1,37 @@
+trigger:
+  name: Merge Group
+  identifier: merge_group
+  enabled: true
+  encryptedWebhookSecretIdentifier: ''
+  description: ''
+  tags: {}
+  orgIdentifier: codecov
+  projectIdentifier: codecov
+  pipelineIdentifier: gazebo_ci_coverage
+  source:
+    type: Webhook
+    spec:
+      type: Github
+      spec:
+        type: Push
+        spec:
+          connectorRef: codecov
+          autoAbortPreviousExecutions: false
+          payloadConditions:
+          - key: targetBranch
+            operator: StartsWith
+            value: gh-readonly-queue/
+          headerConditions: []
+          repoName: gazebo
+          actions: []
+          jexlCondition: <+trigger.payload.deleted> != true
+  inputYaml: |
+    pipeline:
+      identifier: gazebo_ci_coverage
+      properties:
+        ci:
+          codebase:
+            build:
+              type: branch
+              spec:
+                branch: <+trigger.branch>
