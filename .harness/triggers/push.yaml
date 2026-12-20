@@ -22,7 +22,7 @@ trigger:
             operator: In
             value: main, staging
           headerConditions: []
-          repoName: gazebo
+          repoName: codecov/gazebo
           actions: []
           jexlCondition: <+trigger.payload.deleted> != true
   inputYaml: |

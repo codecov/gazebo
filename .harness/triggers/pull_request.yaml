@@ -19,7 +19,7 @@ trigger:
           autoAbortPreviousExecutions: true
           payloadConditions: []
           headerConditions: []
-          repoName: gazebo
+          repoName: codecov/gazebo
           actions:
           - Open
           - Reopen

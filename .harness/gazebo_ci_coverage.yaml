@@ -7,7 +7,7 @@ pipeline:
     ci:
       codebase:
         connectorRef: codecov
-        repoName: gazebo
+        repoName: codecov/gazebo
         build: <+input>
   stages:
   - stage:
