@@ -1,0 +1,36 @@
+trigger:
+  name: Pull Request
+  identifier: pull_request
+  enabled: true
+  encryptedWebhookSecretIdentifier: ''
+  description: ''
+  tags: {}
+  orgIdentifier: codecov
+  projectIdentifier: codecov
+  pipelineIdentifier: gazebo_ci_coverage
+  source:
+    type: Webhook
+    spec:
+      type: Github
+      spec:
+        type: PullRequest
+        spec:
+          connectorRef: codecov
+          autoAbortPreviousExecutions: true
+          payloadConditions: []
+          headerConditions: []
+          repoName: codecov/gazebo
+          actions:
+          - Open
+          - Reopen
+          - Synchronize
+  inputYaml: |
+    pipeline:
+      identifier: gazebo_ci_coverage
+      properties:
+        ci:
+          codebase:
+            build:
+              type: PR
+              spec:
+                number: <+trigger.prNumber>

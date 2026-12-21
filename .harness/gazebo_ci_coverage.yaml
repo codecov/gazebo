@@ -1,0 +1,130 @@
+pipeline:
+  name: gazebo CI coverage
+  identifier: gazebo_ci_coverage
+  projectIdentifier: codecov
+  orgIdentifier: codecov
+  properties:
+    ci:
+      codebase:
+        connectorRef: codecov
+        repoName: codecov/gazebo
+        build: <+input>
+  stages:
+  - stage:
+      name: Lint Type Check and Format
+      identifier: Checks
+      type: CI
+      spec:
+        cloneCodebase: true
+        caching:
+          enabled: false
+        execution:
+          steps:
+          - step:
+              type: Run
+              name: Lint type check and format check
+              identifier: Lint_type_check_format
+              spec:
+                shell: Bash
+                image: node:22.23.4
+                command: |-
+                  set -e
+                  corepack enable
+                  yarn install --immutable
+                  yarn lint
+                  yarn type-check
+                  yarn format-check
+        platform:
+          os: Linux
+          arch: Amd64
+        runtime:
+          type: Cloud
+          spec: {}
+  - stage:
+      name: Test and Coverage
+      identifier: Test_and_Coverage
+      type: CI
+      spec:
+        cloneCodebase: true
+        caching:
+          enabled: false
+        execution:
+          steps:
+          - step:
+              type: Run
+              name: Run tests
+              identifier: Run_tests
+              spec:
+                shell: Bash
+                image: node:22.23.4
+                command: |-
+                  set -e
+                  corepack enable
+                  yarn install --immutable
+                  yarn test:ci --minWorkers=1 --maxWorkers=2 --shard=<+matrix.shard>/8
+                  test -s coverage/clover.xml
+                  test -s coverage/coverage-final.json
+          - step:
+              type: Run
+              name: Upload coverage to HCC
+              identifier: Upload_coverage_to_HCC
+              failureStrategies:
+              - onFailure:
+                  errors:
+                  - AllErrors
+                  action:
+                    type: Ignore
+              spec:
+                shell: Bash
+                command: |-
+                  set -e
+                  curl -fsSL https://raw.githubusercontent.com/harness/cli/main/install.sh | sh -s -- --core --non-interactive --install-dir "$HOME/.local/bin"
+                  export PATH="$HOME/.local/bin:$PATH"
+                  harness --version
+                  mkdir -p hcc
+                  harness execute coverage:analyze --file coverage/clover.xml | sed -n "/Overall Coverage/,/Coverage:/p"
+                  harness push coverage --file coverage/clover.xml --owner codecov --identifier gazebo --tags vitest-<+matrix.shard>
+              when:
+                stageStatus: Success
+                condition: <+trigger.event> != "PR" || <+trigger.payload.pull_request.head.repo.fork> == false
+          - step:
+              type: Run
+              name: Upload coverage to Codecov
+              identifier: Upload_coverage_to_Codecov
+              failureStrategies:
+              - onFailure:
+                  errors:
+                  - AllErrors
+                  action:
+                    type: Ignore
+              spec:
+                shell: Bash
+                command: |-
+                  set -e
+                  curl -sSLf -o /tmp/codecov https://cli.codecov.io/latest/linux/codecov
+                  chmod +x /tmp/codecov
+                  /tmp/codecov upload-process --fail-on-error -t "$CODECOV_TOKEN" -f coverage/clover.xml -f coverage/coverage-final.json --disable-search --flag harness-ci --slug codecov/gazebo --sha "${DRONE_COMMIT_SHA:-$(git rev-parse HEAD)}" --git-service github
+                  /tmp/codecov upload-process --fail-on-error -t "$CODECOV_TOKEN" -f coverage/clover.xml --disable-search --flag harness-ci-clover --slug codecov/gazebo --sha "${DRONE_COMMIT_SHA:-$(git rev-parse HEAD)}" --git-service github
+                envVariables:
+                  CODECOV_TOKEN: <+secrets.getValue("CODECOV_TOKEN")>
+              when:
+                stageStatus: Success
+                condition: <+trigger.event> != "PR" || <+trigger.payload.pull_request.head.repo.fork> == false
+        platform:
+          os: Linux
+          arch: Amd64
+        runtime:
+          type: Cloud
+          spec: {}
+      strategy:
+        matrix:
+          shard:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+          maxConcurrency: 8
